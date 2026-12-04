@@ -1194,10 +1194,10 @@ img {
     $$\frac{1}{\sqrt{2^{11}}} \sum^{2^{11} - 1}_{k=0}  \ket{k}_{11} \ket{0}_{4}$$</p>
 
     <p>As laid out in <a href="#order_finding">quantum order finding</a> we can then apply control-U gates to achieve
-    $$\frac{1}{\sqrt{2^{11}}} \sum^{2^{11} - 1}_{k=0}  \ket{k}_{11} \ket{7^{k} \ (\mathrm{mod}\ 15  }_{4}$$
+    $$\frac{1}{\sqrt{2^{11}}} \sum^{2^{11} - 1}_{k=0}  \ket{k}_{11} \ket{7^{k} \ (\mathrm{mod}\ 15 ) }_{4}$$
     </p>
 
-    <p>Let's briefly look at the values of $\ket{7^{k} \ (\mathrm{mod}\ 15$ for different values:
+    <p>Let's briefly look at the values of $\ket{7^{k} \ (\mathrm{mod}\ 15)}$ for different values:
     \begin{align}
     7^{0} \ (\mathrm{mod}\ 15) &= 1 \ (\mathrm{mod}\ 15)  \\
     7^{1} \ (\mathrm{mod}\ 15) &= 7 \ (\mathrm{mod}\ 15)  \\
@@ -1323,8 +1323,144 @@ img {
 
     <h2 id="general_applications_of_QFT">General Applications of QFT</h2>
     <p>This subsection is currently a work in progress.<!--bookmark: Remove when completed--></p>
+    <!--bookmark: Todo: read for this section and outline
+    1. Hidden subgroup problem briefly described, and link to order finding and factoring
+    2. Group theory explained a bit, linking to what was explained so far, and extending to hidden subgroup
+    3 Explain the Hidden subgroup problem, with brief explanations of order finding, and with examples below
+    3.a Period finding. Also show a demonstration.
+    3.b Order finding, how it fits in
+    3.c Discrete logarithm problem (review and link original Shor paper) and explain how Shor's algorithm extends to it. Also show a demonstration. Note crypotgraphic significance of it, linking to https://en.wikipedia.org/wiki/Discrete_logarithm, and that it is involved in ' Diffie-Hellman and El Gamal and elliptic curve public key encryption'. Then briefly explain how it appears in all, with an example of the Diffie-Hellman one. 
+    4. Explain the exponential speed up that the hidden subgroup problem achieves. Explain how periodicity links with hidden subgroup problems, linking back to the order finding subsection. Learn about then describe for the promise characteristic. Specify finite Abelian ones are the ones for which there are quantum algorithms.
+    4a. Fourier Transform speed up from Nlog(N) = n 2^{n} for N=2^{2} to log^{2} {N} = n^{2} for QFT, so it is an exponential speed up. But nuances that computation is  being performed on hidden info in phase amplitude of quantum states, which is not directly accessible to measurement and needs to be transformed (Quantum Phase Estimation), which then collapses upon measurement.
+    4b. Integer factoring speed up. Idea: compare with 
+    5. Where the HSP is useful.
+    -->
+
+
+    <p>Order finding is just one instance of a problem utilising periodicity to achieve an exponential speed up.
+    QFT can achieve an exponential speed up for the problems of order finding as well as period finding and discrete logarithm (which are both explored later in this subsection), as these are all specific instances of a more general problem: the Hidden Subgroup Problem (HSP).</p>
+    
+    <p>The HSP effectively generalises periodicity so more problems can be solved. A periodic function with period $r$ repeats every $r$ steps (and has distinct values within a period), equivalently this means that the function is constant over the following set, or subgroup, of elements $\{-2r, r, 0, r, 2r, \ldots\}$. Similarly cosets can be defined, which the periodic function is constant over, by translating this subgroup by $g$ steps, leading to $\{g-2r, g- r, g, g+r, g+2r, \ldots\}$. The HSP asks what this subgroup is when we can only query the function with oracles and not directly inspect elements.
+    <!--<a href="https://en.wikipedia.org/wiki/Hidden_subgroup_problem">So far</a>, exponential speed ups have been shown only for cases where the group in question is Abelian (that is commutative, unlike Pauli matrices).</p>-->
+
+    <p>For any Abelian finitely generated group, QFT can achieve this exponential speed up.</p>
+    <!--<p>More generally than <a href="#order_finding">order finding</a>, QFT opens the potential for an exponential speed for solving a whole class of problems, known as the Hidden Subgroup Problem (HSP).</p>
+    <p>HSP involves utilising QFT to efficiently find the period of periodic functions, with some restrictions on said periodic functions.</p>-->
+
+    <p>HSP touches on group theory, so to understand we need to go over it below.</p>
+
+    <h3 id="defining_hsp">Defining the Hidden Subgroup Problem</h3>
+    <p>The HSP (Hidden Subgroup Problem) is to find a subgroup $H$ within a group $G$ which is defined by a function $f$ which gives a distinct (and constant) value for each coset of H.</p>
+
+    <p>Let's define the mathematical terms used above, starting with a 'group'. A <a href="https://en.wikipedia.org/wiki/Group_(mathematics)">group</a> is a set with an operator `$\cdot$' which is `binary', in that it combines two elements in the group to produce a third element in the group. A group $G$ is further defined as having the following properties
+    <ul>
+	    <li><b>Closure</b> $g_{1} \cdot g_{2} \in G$ if $g_{1}, g_{2} \in G$. That is, if $g_{1}$ and $g_{2}$ are elements of $G$, so is their product</li>
+	    <li><b>Associativity</b> $ ( g_{1} \cdot g_{2} ) \cdot g_{3} = g_{1} \cdot ( g_{2} \cdot g_{3} ) $</li>
+	    <li><b>Identity</b> there exists an element $e \in G$ such that $\forall$ (for all) elements $ \forall g \in G$ the following holds true, $e \cdot g = g \cdot e = g$</li>
+	    <li><b>Inverse</b> there exists $g^{-1}  \forall g \in G$ so $g^{-1} \cdot g = g \cdot g^{-1} = e$</li>
+    </ul>
+    </p>
+
+    <p>Often, the binary operator is omitted, so instead of $g_1 \cdot g_2$ a simplified $g_1 g_2$ is used.</p>
+    <p>Groups are Abelian if they obey the following property: $g_{1} g_{2} = g_{2} g_{1}$ for $g_{1}, g_{2} \in G$. This Abelian property effectively means order of elements doesn't matter; as a counterexample a non-Abelian group is of the Pauli matrix operators since $XY=iZ$ while $YX=-iZ$.</p>
+
+    <!--<p>Groups being Abelian is an important qualities, since <a href="https://en.wikipedia.org/wiki/Hidden_subgroup_problem">currently</a> quantum algorithms to efficiently the HSP are limited to cases Abelian groups</p> -->
+    <p>Groups are finite if they have a finite number of elements, otherwise it is an infinite group.</p>
+
+
+
+    <p>Groups being Abelian and finite are important qualities, since <a href="https://en.wikipedia.org/wiki/Hidden_subgroup_problem">currently</a> quantum algorithms to efficiently the HSP are limited to cases with finitely generated Abelian groups</p>
+
+
+    <p>If all elements in a group can be generated through a product of a certain subset of elements, possibly with repeated elements, then that subset is called the generators of G. In the case of the Pauli matrices the total non-Abelian group is the following (the $\pm$ and $i$ factors are there to ensure closure)
+    $$\{\pm I,  \pm iI, \pm X,  \pm iX, \pm Y,  \pm iY, \pm Z,  \pm iZ \}$$
+    And a set of generators is
+    $$\{X, Y, iI\} $$
+    </p>
+    <p>Furthermore, a group is finitely generated if there is a finite set of generators, and a group is cyclic if there is only one generator.
+    An example of a cyclic group is $\{1, 2, 4, 5, 7, 8\}$ modulo 9, with a generator of $2$ and a multiplicative operator since<!--bookmark: complete-->
+    \begin{align}
+    2^{0} \ (\mathrm{mod}\ 9) &= 1 \ (\mathrm{mod}\ 9)  \\
+    2^{1} \ (\mathrm{mod}\ 9) &= 2 \ (\mathrm{mod}\ 9)  \\
+    2^{2} \ (\mathrm{mod}\ 9) &= 4 \ (\mathrm{mod}\ 9)  \\
+    2^{3} \ (\mathrm{mod}\ 9) &= 8 \ (\mathrm{mod}\ 9)  \\
+    2^{4} \ (\mathrm{mod}\ 9) &= 16 \ (\mathrm{mod}\ 9)  &= 7 \ (\mathrm{mod}\ 9)  \\
+    2^{5} \ (\mathrm{mod}\ 9) &= 32 \ (\mathrm{mod}\ 9)  &= 5 \ (\mathrm{mod}\ 9)  \\
+    2^{6} \ (\mathrm{mod}\ 9) &= 64 \ (\mathrm{mod}\ 9)  &= 1 \ (\mathrm{mod}\ 9)  \\
+     &\ldots
+    \end{align}
+</p>
+
+    <p>A subgroup is a subset of a group which observes behaviour of the said group, including closure within the subgroup. Following the example of the Pauli group, a possible subgroup is $\{X, I\}$, which has the generator $X$, since $XX=I$ and $X$ and $I$ alone cannot create the elements of the Pauli group through the binary operation of matrix multiplication.</p>
+
+
+
+    <p>A coset is a translation of a subgroup by an element of the larger group, and comes in two variations. A left coset is $gH$, where $H$ is the subgroup of $G$ and $g\in G$, and the right coset is $Hg$. So the left coset can be represented as
+    $$gH = \{gh: h \in H\}$$</p>
+
+    <p>To make things a little more concrete, let's go through two examples of cosets, starting with a finite additive group $G=\{0,1,2,3,4,5\}$ modulo 6 with the binary operation being addition. One subgroup we can define is $H={0,3}$ or multiples of $3$, and we can multiply it by elements within $G$. Due to the group being under modulo 6, there are 3 possible subgroups which can be distinguished by the function $f(g) = 2g$
+    \begin{align}
+    \text{For }g&=0:\\
+    gH &= 0 + \{0, 3\} = \{0+0,0+3\}=\{0,3\}\\
+    f(gH) &= \{0, 6\} = \{0, 0\}\\
+
+    \text{For }g&=1:\\
+    gH &= 1 + \{0, 3\} = \{1+0,1+3\}=\{1,4\}\\
+    f(gH) &= \{2, 8\} = \{2, 2\}\\
+
+    \text{For }g&=2:\\
+    gH &= 2 + \{0, 3\} = \{2+0,2+3\}=\{2,5\}\\
+    f(gH) &= \{4, 10\} = \{4, 4\}
+    \end{align}
+    So each of the above cosets give a different distinct value for the function $f{g}=2g$.
+    <!--bookmark: Give examples of coset--></p>
+
+    <p>For a second example of cosets, let's start with the defining function $f$ instead, using the powers of 3 modulo 10 (which we previously used as an example to introduce <a href="#order_finding">order finding</a>) $f(g) = 3^{g} \ (\mathrm{mod}\ 10)$. 
+    The periodic order of the subgroup $3^{x} \ (\mathrm{mod}\ 10)$ is $4$ since $3^{4} \ (\mathrm{mod}\ 10) = 81 \ (\mathrm{mod}\ 10) = 1$, so any multiple of $4$ (including $0$) leads to $f=1$. This allows us to define a subgroup $H$ of group of integers $\mathbb{Z}$,
+    $$H = 4 \mathbb{Z} = \{\ldots, -8, -4, 0, 4, 8, 12, \ldots \}$$
+    Then we can use elements of $\mathbb{Z}$ to translate $H$ to define all the cosets, specifically $0$, $1$, $2$ and $3$ 
+    \begin{align}
+     \text{For }g&=0:\\
+     gH &= 0 + H = \{\ldots, -8, -4, 0, 4, 8, \ldots \} \\
+     f(gH) &= f(0) =  3^{0} (\mathrm{mod}\ 10) = 1 \\
+
+     \text{For }g&=1:\\
+     gH &= 1 + H = \{\ldots, -7, -3, 1, 5, 9, \ldots \} \\
+     f(gH) &= f(1) =  3^{1} (\mathrm{mod}\ 10) = 3 \\
+
+     \text{For }g&=2:\\
+     gH &= 2 + H = \{\ldots, -6, -2, 2, 6, 10, \ldots \} \\
+     f(gH) &= f(2) =  3^{2} (\mathrm{mod}\ 10) = 9 \\
+
+     \text{For }g&=3:\\
+     gH &= 3 + H = \{\ldots, -5, -1, 3, 7, 11, \ldots \} \\
+     f(gH) &= f(3) =  3^{3} (\mathrm{mod}\ 10) = 27 (\mathrm{mod}\ 10) = 7  \\
+     \end{align}
+
+    </p>
+
+
+    <p>With the relevant basics covered, let's put forth another description of the HSP.</p>
+    <p>Find a generating set of elements for a subgroup $H$ given that you have a function $f$ which acts on elements of a finitely generated group $G$ to return elements from a finite set $Y$, such that the output is constant within each coset and distinct between different cosets (so $f(g_{1})=f(g_{2})$ if and only if $g_{1} H=g_{2}H$), and an oracle which performs the unitary transform $U\ket{g}\ket{y} = \ket{g}\ket{y \circ f(g)}$, where $g \in G$, $y \in Y$ and $\circ$ is a binary operation on $Y$.</p>
+    <p>This new definition restricts us to finding a generating set of the subgroup, as that is more efficient than defining all the elements, and introduces the oracle we are assumed to have.</p>
+    <p>$Y$ is finite so there are a finite number of cosets corresponding to the number of elements in $Y$, and the binary operation $\circ$ on $Y$ can be different from the operation on $G$. As an example of the latter point, for order finding where $G$ are the exponents and $Y$ are the possible modular values (including $1$ where the power is a multiple of $r$) addition is performed on elements of $G$, the exponent, and multiplication modulo N is performed on $Y$, the resulting values.</p>
+    <p><!--bookmark: Explain what counts as a binary operation $\oplus$ and how this goes beyond modular addition modulo 2--></p>
+
+
+    <h3 id="examples_of_HSP">Examples of Hidden Subgroup Problems</h3>
+    <p>This subsubsection is currently a work in progress.<!--bookmark: Remove when completed--></p>
+    <p><!--bookmark: SHOW PERIODICITY and how it generalises--></p>
+    <p><!--bookmark: Explain how order finding fits into this all--></p>
+    <p><!--bookmark: SHOW Discrete logarithm problem --></p>
+    <p><!-- Explain how the discrete logarithm problem is used in the Diffie-Hellman key exchange and briefly in the case of El Gamal and elliptic curve public key encryption, and comment on risks with current encryption--></p>
+
+    <p><!--bookmark: briefly comment on Post Quantum crypotraphy--></p>
+    <p><!--bookmark: harken back to and explain in details how periodicity, order finding and the discrete logarithm algorithm are all part of the HSP--></p>
+
+    <p><!--bookmark: Generalised Hidden Subgroup Problem solution form--></p>
 
     <!--bookmark: Read about and explain how this supports a broad class of problems with exponential speed up, with Grove's supporting those with quadratic speed up. Then check and see if other classes needed to be added to this -->
+    <!--bookmark: Learn about and describe promise characteristic that allows an exponential speed up-->
     <!--bookmark: Briefly note general application of Quantum Fourier Transform. Hidden subgroup problem-->
     <!--bookmark: Explain how periodicity links with hidden subgroup problems, linking back to the order finding subsection-->
     <!--bookmark: Specific hidden subgroup problems: period finding and discrete logarithms -->
@@ -1333,15 +1469,18 @@ img {
     <h1 id="Grover_Algorithm">Grover's Quantum Search Algorithm</h1>
     <p>This section is currently a work in progress.<!--bookmark: Remove when completed--></p>
     <!--bookmark: Grover's Algorithm-->
-    <!--bookmark: Learn about and describe promise characteristic that allows an exponential speed up-->
+    <!--bookmark: Quadratic speed up for quantum search algorithms from N to \sqrt{N}-->
 
 
+
+    <h1 id="Quantum Simulation_Algorithms">Quantum Simulation Algorithms</h1>
+    <p>This section is currently a work in progress.<!--bookmark: Remove when completed--></p>
     <!--bookmark: Quantum simulation and quantum search as quantum simulation-->
     
-
+    <!--bookmark: Quantum Chemistry -->
 
     <!--bookmark: Quantum Counting-->
-    
+    <!--bookmark: Contrasting to Moore's Law, Even adding one qubit doubles the power of a quantum computer if one qubit is added, with extra details needing to be equivalent, allowing scaling. NB: go over the practical realities in this. --> 
 
     <!--bookmark: Get a working example in the Jupyter notebook-->
     <!--<h1 id="Current_State_of_Things"></h1>-->
