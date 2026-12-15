@@ -1526,7 +1526,7 @@ img {
     <p>The group $G$ is $\mathcal{Z}_{r} \times \mathbb{Z}_{r}$ and the binary operation in addition modulo $r$ and the function $f$ maps it to $Y$, and can take $r$ distinct values. The subgroup $H$ can be defined the set of elements satisfying $f(h_1, h_2)=1$, $H=\{(h_{1}, h_{2}): f(h_{1}, h_{2})=1\}$, that is the values in $G$ which map to element $1$ of $Y$. 
     The subgroup has a generator of $(1, -s)$, so we just need to find $s$ to define $H$.</p>
 
-    <p>Unlike before, we start with 3 registers based on $L=\text{log}_{2} (N)$: 2 registers of size $t= \mathcal{O}(\text{log}_{2} (r) + \text{log}_{2}(\frac{1}{1\epsilon}))$ and a third register of size $L$.<!--bookmark: check that these registers are the right size--></p>
+    <p>Unlike before, we start with 3 registers based on $L=\text{log}_{2} (N)$: 2 registers of size $t= \mathcal{O}(\text{log}_{2} (r) + \text{log}_{2}(\frac{1}{\epsilon}))$ and a third register of size $L$. A brief aside, the big 'O' notation $f(n) = \mathcal{O}(g(n))$ places to an upper bound $f(n) \leq c g(n)$ for a positive constant factor $c$.</p>
 
     <p>Initialise all values to $\ket{0}$
     $$\ket{0}\ket{0}\ket{0}$$
@@ -1560,13 +1560,141 @@ img {
     <!--bookmark: Cover currently known HSP, including non-Abelian cases. Cite Preskill-->
     <!--bookmark: Note Post Quantum Cryptography cases, and how they attempt to get around this-->
 
-    <h1 id="Grover_Algorithm">Grover's Quantum Search Algorithm</h1>
+    <h1 id="grover_algorithm">Grover's Algorithm</h1>
     <p>This section is currently a work in progress.<!--bookmark: Remove when completed--></p>
+
+    <p>Now that we've introduced QFT (Quantum Fourier Transform) and how it achieves an exponential speed up with the HSP (Hidden Subgroup Problem), let's look at an algorithm which offers a weaker speed-up but is more general, Grover's algorithm. Within this section, <a href="#grover_algorithm_subsection">first</a> the Grover's search algorithm will be explained, before <a href="#quantum_counting">secondly</a> we will see how we can utilise <a href="#phase_estimation">phase estimation</a> to count the number of solutions to the search, and <a href="#grover_algorithm_implications">lastly</a> we will explore further implications such as how we can use all of this to achieve a quadratic speed up for the NP-Complete class of problems.</p>
+
+    <h2 id="grover_algorithm_subsection">Grover's Search Quantum Algorithm</h2>
     <!--bookmark: Grover's Algorithm-->
-    <!--bookmark: Quadratic speed up for quantum search algorithms from N to \sqrt{N}-->
+    <p>At a high level, the Grover's search algorithm revolves around repeated phase changes to a state-space corresponding to the index of search results, to amplify the probability of measuring an index corresponding to a correct search result (there can be more than one correct search result).</p>
+    <p>For a search space of $N$ elements, the index register needs $n \geq \log_{2}(N)$ qubits.</p>
+
+    <p>The oracle Grover's algorithm uses acts on both the index state $\ket{x}$ and the oracle qubit $\ket{q}$
+        $$U \ket{x}\ket{q} = \ket{x} \ket{q \oplus f(x) }$$
+	When defining the oracle qubit $\ket{q}=\ket{-}$ we gain the useful property
+	$$U \ket{x}\ket{q} = \ket{x} \ket{q \oplus f(x) } = (-1)^{f(x)} \ket{x} \ket{q}$$
+
+    Like with <a href="#phase_estimation">phase estimation</a> and the <a href="#deutsch_jozsa_algorithm">Deutsch-Jozsa algorithm</a>, phase kickback has been used. Specifically, the oracle transferred a phase $(-1)^{f(x)}$ which depends on whether $x$ corresponds to a correct search result. If $x$ is a correct search result, then $f(x)=1$ so the phase $-1$ is applied, otherwise the phase stays unchanged.
+    As a brief reminder, the $\oplus$ above is addition modulo 2 which acts as follows for the oracle state $\ket{q}=\ket{-}=\frac{1}{\sqrt{2}} (\ket{0}-\ket{1})$ and for $f(x)=1$
+
+    \begin{align}
+    \ket{q \oplus 1} &= \frac{1}{\sqrt{2}} (\ket{0\oplus 1}-\ket{1\oplus 1})\\
+    &= \frac{1}{\sqrt{2}} (\ket{1}-\ket{0})\\
+    &= (-1) \frac{1}{\sqrt{2}} (\ket{0}-\ket{1})\\
+    &= (-1)^{1}\ket{-}\\
+    &= (-1)^{1}\ket{q}
+    \end{align}
+    With the alternate case of $f(x)=0$ being simple to check.</p>
 
 
+    <p>Other than the oracle, Grover's algorithm involves applying Hadamard gates to all qubits of the $n$ qubit index register and also applying a conditional phase $-1$ on this index qubit register, specifically by performing a conditional phase shift to all states but $\ket{0}$, which can be represented as $2 \ket{0} \bra{0} - I$.</p>
+
+    <p>At the start of Grover's algorithm, Hadamards are used to create the equal superposition state, which we can call $\ket{\psi}$. We can represent applying $n$ Hadamards to $n$ qubits in the $\ket{0}$ state with the $\otimes n$ symbol in the superscript 
+    $$\ket{\psi } = H^{\otimes n} \ket{0}^{\otimes n} = \frac{1}{\sqrt{N}} \sum^{N-1}_{x=0} \ket{x} $$
+    Above $x$ represent the possible indices, from $0$ to $N-1$, of the $N$ element search space.
+    </p>
+
+
+    <p>Then, the iterative step of Grover's algorithm is applied</p>
+    <ol>
+	    <li>Apply oracle $U$</li>
+	    <li>Apply Hadamards $H^{\otimes n}$ to $n$ qubit register</li>
+	    <li>Apply conditional phase shift $2 \ket{0}^{\otimes n} \bra{0}^{\otimes n} - I^{\otimes n} $ </li>
+	    <li>Apply Hadamards $H^{\otimes n}$ to $n$ qubit register</li>
+    </ol>
+    <p>The second, third and fourth substeps above can be condensed as follows
+    $$ H^{\otimes n}(2 \ket{0}^{\otimes n} \bra{0}^{\otimes n} - I^{\otimes n})H^{\otimes n} = 2 \ket{\psi}\bra{\psi} - I^{\otimes n}$$
+    Which means that the entire iterative step, which we can call the Grover iteration operator $G$ here (this is not a notation for groups as in the previous section), is
+    $$G = (2 \ket{\psi}\bra{\psi} - I)U$$ 
+    This Grover iteration $G$ can be represented by the following circuit diagram
+    </p>
+    <img src="Figures/Ch2_Quantum_Algorithms_Figures/grover_iteration_circuit.png" width=1000 height=419 alt="Circuit diagram sketch of the Grover iteration G. This starts with the application of the oracle, and is followed by Hadamards over n index qubits, then a conditional phase flip for all index qubit states except for the '0' index state, and completes with another application of Hadamards over index qubits.">
+
+    <p>For Grover's search algorithm, for reasons we will soon see, the $G$ is repeated $\mathcal{O}(\sqrt{\frac{N}{M}})$ times, resulting in the following circuit diagram sketch.</p>
+
+    <img src="Figures/Ch2_Quantum_Algorithms_Figures/grover_search_circuit.png" width=1000 alt="Circuit diagram sketch of Grover's search algorithm, where 'G' represents a Grover iteration.">
+
+
+    <p>To build intuition for the algorithm, it is worth visualising the state and seeing how these operations change things. After initialisation of the index qubit register to $\ket{0}^{\otimes n}$ and application of $H^{\otimes n}$ we have the multiqubit equal superposition state $\ket{\psi}$, which can be split into the two components of indices not corresponding to search results and indices which do, which we can correspondingly label $\ket{\alpha}$ and $\ket{\beta}$. If we have $M$ correct search results out of $N$ and define $\sum^{''}_{x}$ as a sum over incorrect search indices, and define $\sum^{'}_{x}$ as a sum over matching search results, then $\ket{\alpha}$ and $\ket{\beta}$ and $\ket{\psi}$ are
+    \begin{align}
+    \ket{\alpha} &= \frac{1}{\sqrt{N-M}} \sum^{''}_{x} \ket{x} \\
+    \ket{\beta} &= \frac{1}{\sqrt{M}} \sum^{'}_{x} \ket{x} \\
+    \ket{\psi} &= \sqrt{\frac{N-M}{N}}\ket{\alpha} + \sqrt{\frac{M}{N}}\ket{\beta}
+    \end{align}
+    </p>
+
+    <p>If we now apply the oracle $U$ to $\ket{\psi}$ we can notice that it flips the phase of the $\ket{\beta}$ component, that is indices corresponding to search results so
+    $$U\ket{\psi} = \sqrt{\frac{N-M}{N}}\ket{\alpha} - \sqrt{\frac{M}{N}}\ket{\beta}$$
+    This application of the oracle is also a reflection around $\ket{\alpha}$ in a plane defined by $\ket{\alpha}$ and $\ket{\beta}$ which is seen below
+    </p>
+    <img src="Figures/Ch2_Quantum_Algorithms_Figures/grover_rotation_geometry.png" width=1000 alt="Sketch visualising how the initial state evolves after the application of a Grover iteration">
+
+    <p>If we complete $G$ by applying $2 \ket{\psi}\bra{\psi} - I$ then by definition we reflect around the $\ket{\psi}$ vector as seen above. By defining an initial angle $\theta$ we can also present $\psi$ differently, and also present a relation for $G\ket{\psi}$ as follows
+    \begin{align}
+    \cos{\frac{\theta}{2}} &= \sqrt{\frac{N-M}{N}}\\  
+    \sin{\frac{\theta}{2}} &= \sqrt{\frac{M}{N}}\\  
+    \ket{\psi} &= \cos{\frac{\theta}{2}}\ket{\alpha} + \sin{\frac{\theta}{2}}\ket{\beta} \\
+    G \ket{\psi} &= \cos{\frac{3\theta}{2}}\ket{\alpha} + \sin{\frac{3\theta}{2}}\ket{\beta}
+    \end{align}
+    If we complete the Grover iteration $k$ times then the state evolves to 
+    $$G^{k} \ket{\psi} = \cos{\frac{(2k+1)\theta}{2}}\ket{\alpha} + \sin{\frac{(2k+1)\theta}{2}}\ket{\beta}$$
+    </p>
+
+
+    <p>To see how we need $\mathcal{o}(\sqrt{\frac{n}{m}})$ Grover iterations it is helpful to visualise cosine and sine functions as seen below.</p>
+    <img src="Figures/Ch2_Quantum_Algorithms_Figures/cos_sin_functions.png" width="1000" alt="Cosine and Sine diagrams using radians.">
+    <p>For this derivation we assume that the number of solutions $M\leq \frac{N}{2}$ since if this is not true, then we can have a greater than $50\%$ chance of getting a correct search result by picking randomly, and have no need for a search algorithm. This assumption means that $\sqrt{\frac{M}{N}} \leq \frac{1}{\sqrt{2}}$. Though, this assumption can be relaxed by adding a qubit to the index register so $N$ doubles in size while $M$ stays the same.
+    </p>
+
+    <p>Considering that we start with $ \ket{\psi} = \sqrt{\frac{N-M}{N}}\ket{\alpha} + \sqrt{\frac{M}{N}}\ket{\beta}$ the number of Grover iterations needed is
+    $$R \approx \frac{\cos^{-1}{\sqrt{\frac{M}{N}}}}{\theta}$$
+    The numerator comes from the fact that if the angle between $\ket{\psi}$ and $\ket{\beta}$ is defined as $\phi$ we have the relation $\cos{\phi}=\bra{\beta}\ket{\psi}=\sqrt{\frac{M}{N}}$, which can be rearranged as the angle $\phi= \cos^{-1}{\sqrt{\frac{M}{N}}}$. So we need to cover this angle $\phi$ with Grover iterations which each rotate closer by an angle of $\theta$ we need $R=\frac{\phi}{\theta}$ rotations. The maximum possible value for $\phi$ is $\frac{\pi}{2}$ because the cosine function reaches zero for $\frac{\pi}{2}$, as seen in the cosine diagram above. This is also because $\sqrt{\frac{M}{N}}$ is a positive value, and the cosine function returns such values in the range from $0$ to $\frac{\pi}{2}$ radians. This can be substituted in to give us the following limit on $R$
+    $$R \leq \frac{\pi}{2 \theta}$$
+    This upper limit for $R$ explains our earlier claim that we only need $\mathcal{O}(\sqrt{\frac{n}{m}})$ Grover iterations.</p>
+
+    <p>A value for $R$ to use can be decided by rounding $\frac{\cos^{-1}{\sqrt{\frac{N}{M}}}}{\cos^{-1}{\sqrt{\frac{N-M}{M}}}}$ to the closest integer. After $R$ such Grover iterations the state is within $\frac{\theta}{2}$ of $\ket{\beta}$, because the rounding of $R$ to the closest integer means that the final state is at most an angle of $\frac{\theta}{2}$ from $\ket{\beta}$. This means the error probability is at most $(\sin{\frac{\theta}{2}})^{2} = \frac{M}{N} \leq \frac{1}{2}$ and usually far smaller.</p>
+
+    <p> The sine graph above shows that $\sin{\omega}\leq \omega$ for all $\omega\geq 0$, with the dashed line $y=\omega$. This means that $\sin{\frac{\theta}{2}} \leq \frac{\theta}{2}$, so
+    $$\frac{\theta}{2} \geq \sin{\frac{\theta}{2}} = \sqrt{\frac{M}{N}}$$
+    Which we can rearrange as
+    $$\frac{1}{\theta} \leq \frac{1}{2} \sqrt{\frac{N}{M}}$$
+    Which we can substitute into our upper bound for $R$ to get
+    $$R \leq \frac{\pi}{4} \sqrt{\frac{N}{M}}$$
+    The algorithm only needs to call the oracle $\mathcal{O}(\sqrt{\frac{N}{M}})$ times, compared to the classically expected number of queries $\mathcal{O}(\frac{N}{M})$, thereby achieving a quadratic speed up in the number of oracle queries for a search through unstructured data.</p>
+
+    <p>In summary, Grover's algorithm is the series of steps below. Here $n\geq\log_{2}{N}$, the oracle $U$ which acts as $U \ket{x}\ket{q} = \ket{x} \ket{q \oplus f(x) }$, $\ket{\psi } = \frac{1}{\sqrt{N}} \sum^{N-1}_{x=0} \ket{x}$, $R$ is $\frac{\cos^{-1}{\sqrt{\frac{N}{M}}}}{\cos^{-1}{\sqrt{\frac{N-M}{M}}}}$ rounded to the closest integer, and the Grover iteration is $G = (2 \ket{\psi}\bra{\psi} - I)U$.
+    </p>
+    <ol>
+	    <li>Initialise an $n$ qubit index register and an oracle qubit to $\ket{0}^{\otimes n}\ket{0}$</li>
+	    <li>Apply $H^{\otimes n}$ to the index register to prepare an equal superposition $\ket{\psi}$. Apply a $X$ gate then an $H$ gate to the oracle qubit to prepare $\ket{-}$. The state is then $\frac{1}{\sqrt{N}} \sum^{N-1}_{x=0} \ket{x} \left( \frac{1}{\sqrt{2}} (\ket{0}-\ket{1}) \right)$ </li>
+	    <li>Apply the Grover iteration $G$ to the index register $R$ times, giving us $\left[  (2 \ket{\psi}\bra{\psi} - I)U \right]^{R} \frac{1}{\sqrt{N}} \sum^{N-1}_{x=0} \ket{x} \left( \frac{1}{\sqrt{2}} (\ket{0}-\ket{1}) \right)$</li>
+	    <li>Measure the index register, to get a solution $x_0$ which has at least a $1 - \frac{M}{N}$ probability of being the index of a correct search result.</li>
+    </ol>
+
+    <!--bookmark: Link to Grover's algorithm in Jupyter notebook-->
+
+    <h2 id="quantum_counting">Quantum Counting</h2>
+    <p>This subsection is currently a work in progress.<!--bookmark: Remove when completed--></p>
     <!--bookmark: Quantum Counting-->
+
+
+
+
+
+    <!--bookmark: Link to Quantum Counting in Jupyter notebook-->
+
+    <h2 id="grover_algorithm_implications">Further Implications</h2>
+    <p>This subsection is currently a work in progress.<!--bookmark: Remove when completed--></p>
+
+    <!--bookmark: Quadratic speed up for quantum search algorithms from N to \sqrt{N}. Explain how it is more general than QFT based algorithms-->
+    <!--bookmark: Explain how Grover's Search algorithm offers quadratic speed up of NP complete problems.--> 
+    <!--bookmark: Qualify the NP completeness claim appropriately-->
+    <!--bookmark: Elaborate where exactly data is stored. Note intricacies of QRAM-->
+    <!--bookmark: Look into and explain optimality of Grover's search. -->
+    <!--bookmark: Give examples of other uses with links for further reading.-->
+
+    <!--bookmark: Read through and review the whole Grover section-->
 
     <h1 id="Quantum_Simulation_Algorithms">Quantum Simulation Algorithms</h1>
     <p>This section is currently a work in progress.<!--bookmark: Remove when completed--></p>
@@ -1579,8 +1707,7 @@ img {
     <!--bookmark: Get a working example in the Jupyter notebook-->
     <!--<h1 id="Current_State_of_Things"></h1>-->
 
-    <p><!--bookmark: Explain the current state of quantum algoriths, dating this statement, and how things are going. Refer to other resources to support points made, and MAKE SURE they are defensible. Similarly, do not hold overly strong positions, and qualify as needed.--></p>
-<h1 id="Further_Comprehension">Further Comprehension</h1>
+    <!--bookmark: Explain the current state of quantum algoriths, dating this statement, and how things are going. Refer to other resources to support points made, and MAKE SURE they are defensible. Similarly, do not hold overly strong positions, and qualify as needed.--><h1 id="Further_Comprehension">Further Comprehension</h1>
     <p>To internalise the concepts presented here, it helps to write out derivations with pen-and-paper, and to consult multiple sources to see how each addresses the same concepts from slightly different points of view.</p>
     <p>The YouTube <a href="https://youtube.com/playlist?list=PLOFEBzvs-VvqJwybFxkTiDzhf5E11p8BI&si=_pPJiyTyLhwUquoi">playlist</a> of the Qiskit 2021 Summer School course is freely available, along with <a href="https://github.com/Qiskit/platypus/tree/main/notebooks/summer-school/2021">lecture notes</a>, and definitely worth checking out if you prefer learning in a lecture format. Specifically, lectures 2.1 and 2.2 cover the Deutsch-Jozsa and Grover's search algorithms.</p>
     <p>Another recommended resource which I've consulted when writing this, is the seminal textbook 'Quantum Computation and Quantum Information' (10th Anniversary Edition) by Michael Nielsen and Isaac Chuang; specifically in regards to the topics covered here this tutorial I would recommend going through chapters 1, 5 and 6. Unfortunately this is not freely available, so if you can't find it, it's worth going through other resources.
