@@ -247,11 +247,10 @@ img {
     Which upon measurement leads to $a=1$ and $b=1$.
     </p>
 
-
     <!--bookmark: Explain what it means for interceptor Eve-->
-    <!--bookmark: Deutsch's Algorithm-->
+
+
     <h2 id="deutsch_jozsa_algorithm">Deutsch-Jozsa Algorithm</h2>
-    <!--bookmark: Polish this subsection!-->
 
     <p>To conclude this section on simple demonstrations of quantum effects, we'll cover the Deutsch-Jozsa algorithm. The Deutsch-Jozsa algorithm demonstrates the advantage quantum circuits to place qubits to be in a superposition of states, which can be operated on in parallel and also interfere with each other.</p>
 
@@ -279,15 +278,12 @@ img {
     & + \ket{100} + \ket{101} - \ket{110} - \ket{111})
     \end{align}
 
-
     <p>Generalising this for $n$ qubits, we can represent the operation as $H^{\otimes n}$ acting on a state $\ket{x_1, x_2, ... x_n}$ resulting in a superposition of states $\ket{z_1, z_2, ... z_n}$. Such a superposition can be represented by the following sum
     $$H^{\otimes n} \ket{x_1, ... x_n} = \frac{1}{\sqrt{2^n}} \sum_{z}  (-1)^{x_1 z_1 + ... + x_n z_n} \ket{z_1, ... z_n}$$
     Which can be represented more succinctly by dropping the subscripts and using a dot product between wavevector state values $x \cdot z$
     $$H^{\otimes n} \ket{x} = \frac{1}{\sqrt{2^n}} \sum_{z}  (-1)^{x \cdot z} \ket{z}$$
     </p>
     <p>The coefficient of $(-1)^{x \cdot z}$ in the sum above can be explained by the following: when $z_i=0$ then the coefficient is $+1$ such as $\ket{0}$ within $\ket{+}=\frac{1}{\sqrt{2}}(\ket{0}+\ket{1})$ and $\ket{-}=\frac{1}{\sqrt{2}}(\ket{0}-\ket{1})$ (for $n=1$), negative factors only appear when $x_i=1$ such as $\frac{-\ket{1}}{\sqrt{2}}$ within $H\ket{1}=\ket{-}=\frac{1}{\sqrt{2}}(\ket{0}-\ket{1})$, and the coefficient is only negative when the dot product $x \cdot z$ is odd since an even number of $-1$ factors cancel out to $+1$.</p>
-
-
 
     <p>Now, let's move onto the Deutsch Algorithm which builds upon quantum parallelism by including interference between superpositions. The Deutsch Algorithm in particular determines whether an unknown function $f(x)$ with possible inputs $x={0,1}$, and two possible outputs of $0$ and $1$, is <i>constant</i> or <i>balanced</i>. If a function is constant, then this results in the same output for all inputs, so in this case $f(0)=f(1)$. Otherwise if a function is balanced, then there is an equal likelihood of all outputs, which in this case with two possible inputs leads to $f(0)\neq f(1)$.</p>
     <p>
@@ -303,7 +299,6 @@ img {
     $$\ket{\psi_2} = \ket{x}\ket{y\oplus f(x)}$$
     In the case of this algorithm $\ket{x}=\frac{1}{\sqrt{2}}(\ket{0}+\ket{1})$ and $\ket{y}=\frac{1}{\sqrt{2}}(\ket{0}-\ket{1})$, so
     $$\ket{\psi_2}=\frac{1}{\sqrt{2}} (\ket{0} \frac{\ket{0\oplus f(0)} - \ket{1\oplus f(0)}}{\sqrt{2}} + \ket{1} \frac{\ket{0\oplus f(1)} - \ket{1\oplus f(1)}}{\sqrt{2}}  )$$</p>
-
 
 
     <p>To simplify this we can use the following relation
@@ -352,15 +347,9 @@ img {
     </p>
 
     <p>Thanks to the interference between the two possible function outcomes $f(0)$ and $f(1)$, in one measurement we can determine the global property of whether the function is constant or balanced. This interference can be seen in the $(-1)^{f(1)-f(0)}$ term within $\ket{\psi_2}$. This means that after transformation to $\ket{\psi_3}$ and measurement of the data qubit, if the output is $0$ then $f(x)$ is constant, and if the output is $1$ then $f(x)$ is balanced.</p>
-    <!--<p>If the functions are the same and thus constant, then the measured result is $0$, and if the functions are different and thus balanced then the result is $1$.</p>-->
-    <!--bookmark: Explain interference-->
-
-
-    <!--bookmark: explain phase kickback-->
 
     <p>Now, let's generalise this from merely one data qubit to $n$ data qubits in the Deutsch-Jozsa algorithm, as depicted below which now depends on $x$ being a value which varies from $0$ to $2^{n}-1$.</p>
     <img src="Figures/Ch2_Quantum_Algorithms_Figures/deutsch_jozsa_algorithm_sketch.png" alt="Annotated diagram of Deutsch's Algorithm" width=1000 height=511>
-
 
     <p>The input state is
     $$\ket{\psi_0}=\ket{0}^{\otimes n} \ket{1}$$</p>
@@ -376,7 +365,6 @@ img {
     $$\ket{\psi_1}=  \frac{1}{\sqrt{2^n}} \sum_{x} \ket{x} \frac{\ket{0}-\ket{1}}{\sqrt{2}}$$
     </p>
 
-
     <p>Upon application of the unitary gate $U_f$, the function $f(x)$ is evaluated so $\ket{x, y}$ evolves into $\ket{x, y\oplus f(x)}$ as seen in the Deutsch algorithm, this time leading to
     $$\ket{\psi_2} = \frac{1}{\sqrt{2^n}}\sum_{x} \ket{x} \frac{\ket{0\oplus f(x)}-\ket{1 \oplus f(x)}}{\sqrt{2}} $$
     Similarly we can again use the following relation
@@ -384,18 +372,15 @@ img {
     So the state $\ket{\psi_2}$ is
     $$\ket{\psi_2} = \frac{1}{\sqrt{2^n}}\sum_{x}  (-1)^{f(x)} \ket{x} \ket{-}$$</p>
 
-
     <p>We can again use the following relation
     $$H^{\otimes n} \ket{x} = \frac{1}{\sqrt{2^n}} \sum_{z}  (-1)^{x \cdot z} \ket{z}$$
     So that after the application of $n$ Hadamard gates, $H^{\otimes n}$, the state becomes
-    $$\ket{\psi_3} = \frac{1}{\sqrt{2^n}}\sum_{x}  (-1)^{x\cdot z f(x)} \ket{x} \ket{-}$$</p>
+    $$\ket{\psi_3} = \frac{1}{2^n}\sum_{x}  \sum_{z} (-1)^{x\cdot z+ f(x)} \ket{z} \ket{-}$$</p>
 
+    <p>Above we can see an interesting fact when $\ket{z}=\ket{0}^{\otimes n}$, that the amplitude is $\sum_{x} \frac{(-1)^{f(x)}}{2^{n}}$. Since the sum is over $2^{n}$ possible values for $x$, if $f(x)$ is constant then for this amplitude we get either $-1$ (if $f(x)=1$ for all $x$) or $+1$ (if $f(x)=0$ for all $x$), and if $f(x)$ is balanced then these sum components cancel out so the amplitude drops to $0$. The square of amplitude corresponds to the probability of measuring a state, so if $f(x)$ is constant then we are certain to measure the $\ket{0}^{\otimes n}$ state, and if $f(x)$ is balanced then we are certain not to measure $\ket{0}^{\otimes n}$.
+   </p>
+   <p>Upon measuring the whole of $\ket{z}$ in computational basis, if we get a bitstring of all $0$s then the function $f(x)$ is constant, otherwise if there is even one $1$ then the function $f(x)$ is balanced.</p>
 
-    <p>Then $n$ measurements are carried out to in the computational basis. If we get a bitstring of all $0$s then the function $f(x)$ is constant, otherwise if there is even one $1$ then the function is balanced.</p>
-    <!--bookmark: EXPLAIN WHY for the Deutsch-Jozsa Algorithm $0$ is the value for constant values by default (as opposed to $1$)-->
-
-    <!--bookmark: explain phase kickback-->
-    <!--bookmark: Deutsch-Jozsa Algorithm-->
 
 
     <h1 id="Fourier_Transform">Fourier Transform</h1><!--bookmark: REVIEW, SIMPLIFY and REWRITE. This is a draft.--> 
